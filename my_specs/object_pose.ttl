@@ -1,0 +1,90 @@
+# Object Poses axis (STAR-Gen VB-POSE), factor: object position.
+#
+# STAR-Gen's factor is the manipulated object pose. This repository checks
+# the initial position only (no orientation) and calls the factor object
+# position ("manipulated" is omitted for brevity).
+#
+# You decide what "enough coverage" means for your dataset. Fill in every
+# "TODO" below in a copy of this file, then verify your dataset with it:
+#
+#   uv run python scripts/store.py verify --store stores/<repo_name> --spec <your copy>
+#
+# To check another axis in the same run, append its spec file after this one
+# (--spec a.ttl b.ttl, the same as repeating --spec). Axes without a spec
+# file are not checked.
+#
+# verify renames the individuals below (spec:...) under the store's IRI for
+# this spec, so several copies of this file can share one store.
+#
+# Guide: docs/object_pose.md
+#
+# Units and frame: metres, env-local frame (the same frame as the
+# object_position.<name> dataset columns and the task cfg's init_state.pos).
+#
+# One block per object you want checked. Delete a block to stop checking that
+# object; copy a block to check another one. Objects without a block are
+# recorded but never checked.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/mine#> .
+
+# The Object Poses axis. Each block below adds one object position requirement to it.
+spec:object_pose_axis a cp:ObjectPoseAxis .
+
+# --- BEGIN OBJECT ---
+spec:object_pose_axis cp:hasRequirement spec:blue_cup_requirement .
+
+spec:blue_cup_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:blue_cup ;
+    cp:hasAreaConfiguration spec:blue_cup_area ;
+
+    # Minimum number of episodes whose initial position of this object falls
+    # inside each cell. Whole number, e.g. 2.
+    cp:minEpisodesPerCell 2 .
+
+spec:blue_cup a cp:TaskObject ;
+    # Must match the dataset column name object_position.blue_cup.
+    cp:name "blue_cup" .
+
+spec:blue_cup_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:blue_cup_grid ;
+
+    # Rectangle your data should cover: where this object may start.
+    # Numbers, e.g. 8.80 (not quoted).
+    cp:areaXMin 8.80 ; cp:areaXMax 9.00 ;
+    cp:areaYMin 6.38 ; cp:areaYMax 6.58 .
+
+spec:blue_cup_grid a cp:CoverageGrid ;
+    # Number of cells along x (width) and along y (height).
+    # Cell width = (areaXMax - areaXMin) / numCellW. Whole numbers, e.g. 3.
+    cp:numCellW 3 ; cp:numCellH 3 .
+# --- END OBJECT ---
+
+# --- BEGIN OBJECT ---
+spec:object_pose_axis cp:hasRequirement spec:pink_cup_requirement .
+
+spec:pink_cup_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:pink_cup ;
+    cp:hasAreaConfiguration spec:pink_cup_area ;
+
+    # Minimum number of episodes whose initial position of this object falls
+    # inside each cell. Whole number, e.g. 2.
+    cp:minEpisodesPerCell 2 .
+
+spec:pink_cup a cp:TaskObject ;
+    # Must match the dataset column name object_position.pink_cup.
+    cp:name "pink_cup" .
+
+spec:pink_cup_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:pink_cup_grid ;
+
+    # Rectangle your data should cover: where this object may start.
+    # Numbers, e.g. 8.80 (not quoted).
+    cp:areaXMin 9.00 ; cp:areaXMax 9.20 ;
+    cp:areaYMin 6.38 ; cp:areaYMax 6.58 .
+
+spec:pink_cup_grid a cp:CoverageGrid ;
+    # Number of cells along x (width) and along y (height).
+    # Cell width = (areaXMax - areaXMin) / numCellW. Whole numbers, e.g. 3.
+    cp:numCellW 3 ; cp:numCellH 3 .
+# --- END OBJECT ---
