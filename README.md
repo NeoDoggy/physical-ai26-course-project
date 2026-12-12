@@ -55,6 +55,66 @@ in [Getting Started §3](docs/getting_started.md#3-step-0-set-up-the-machine).
 | [Rollout](docs/rollout.md) | Rollout flags, eval files, policy input and output contract |
 | [Adding a New Task](docs/adding_new_task.md) | Writing and registering a self-defined task |
 
+## Progress log
+
+### 2026-12-12: cup stacking dataset `cup_stacking_1` (68 episodes)
+
+Dataset: [bincu008/cup_stacking_1](https://huggingface.co/datasets/bincu008/cup_stacking_1) (task `HCIS-CupStacking-SingleArm-v0`).
+Per-episode table and run details: [docs/cup_stacking_1](docs/cup_stacking_1/COLLECTION_SUMMARY.md).
+
+**Checker** (`scripts/datagen/check_dataset.py`)
+
+| Check | Result |
+|---|---|
+| BAD episodes | 0 (7 WARN-only: blue cup still moving 6-10 mm at the end) |
+| Short cells (need >= 2 per cell) | 0/9 blue cup, 0/9 pink cup, 0/9 light |
+| Wording (need >= 10 each) | blue cup: 31 by name, 37 by colour; pink cup: 31 by name, 37 by colour |
+
+**Verifier** (`scripts/store.py ingest` + `verify` against `my_specs/object_pose.ttl`, `image_augmentation.ttl`, `object_property.ttl`)
+
+| Step | Result |
+|---|---|
+| ingest | 68 episodes, objects blue_cup and pink_cup |
+| verify | exit 0, **coverage spec met** |
+
+**Episodes per cell**
+
+Blue cup start (x 8.80-9.00, y 6.38-6.58; back = near the wall)
+
+| | left | mid | right |
+|---|---|---|---|
+| **back** | 6 | 6 | 6 |
+| **middle** | 4 | 9 | 7 |
+| **front** | 7 | 13 | 10 |
+
+Pink cup start (x 9.00-9.20, y 6.38-6.58)
+
+| | left | mid | right |
+|---|---|---|---|
+| **back** | 8 | 7 | 7 |
+| **middle** | 8 | 7 | 7 |
+| **front** | 9 | 8 | 7 |
+
+Light (intensity 2500-8000, colour temperature 3000-6500 K)
+
+| | dim | mid | bright |
+|---|---|---|---|
+| **cool** | 6 | 9 | 7 |
+| **neutral** | 9 | 9 | 7 |
+| **warm** | 8 | 6 | 7 |
+
+**Collection scripts**
+
+| Episodes | Script | Purpose |
+|---|---|---|
+| 0-53 | `scripts/datagen/generate.py` (+ `--resume`) | Random starts |
+| 54-61 | `scripts/datagen/generate_fill2.py` | Target cells with fewer than 7 episodes |
+| 62-64 | `scripts/datagen/generate_fix.py` | Blue cup in the back-left cell; longer move/approach phases |
+| 65-67 | `scripts/datagen/generate_fix2.py` | As above, plus longer carry and open-before-lift |
+
+The original state machine got 0 successes with the blue cup in the back-left cell: the arm was still moving when the
+gripper closed. See [docs/cup_stacking_1](docs/cup_stacking_1/COLLECTION_SUMMARY.md) for details.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
