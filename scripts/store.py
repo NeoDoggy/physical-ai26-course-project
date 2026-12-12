@@ -72,7 +72,16 @@ def _write_figures(args: argparse.Namespace, store, result, **kinds) -> None:
 def _write_json(args: argparse.Namespace, result) -> None:
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(result.to_dict(), indent=2) + "\n")
+        args.json.write_text(json.dumps(result.to_dict(), indent=2, default=_json_default) + "\n")
+
+
+def _json_default(value):
+    """json.dumps fallback: rdflib returns xsd:decimal literals as Decimal, which json cannot write."""
+    from decimal import Decimal
+
+    if isinstance(value, Decimal):
+        return float(value)
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
 
 
 def _print_reports(args: argparse.Namespace, reports: list[tuple[str, object]]) -> None:
