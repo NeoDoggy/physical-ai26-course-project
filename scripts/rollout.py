@@ -565,6 +565,7 @@ def main():
     # Same action space and robot settings as data collection.
     env_cfg.use_joint_position_actions()
     env_cfg.seed = args_cli.seed
+    env_cfg.num_rerenders_on_reset = 5
     print(f"[rollout] seed = {env_cfg.seed}", flush=True)
     if args_cli.episode_length_s is not None:
         env_cfg.episode_length_s = args_cli.episode_length_s
