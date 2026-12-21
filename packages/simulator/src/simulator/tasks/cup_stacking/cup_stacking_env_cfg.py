@@ -108,7 +108,9 @@ class CupStackingEnvCfg(SingleArmFrankaTaskEnvCfg):
         "blue_cup": {"name": "blue cup", "color": "blue object"},
         "pink_cup": {"name": "pink cup", "color": "pink object"},
     }
-    reference_weights: dict[str, float] = {"name": 0.99, "color": 0.01}
+    # Evaluation uses both forms equally (eval/cup_stacking_eval.py); at 0.01 the color form needs ~1000
+    # episodes to reach the spec's 10 per reference.
+    reference_weights: dict[str, float] = {"name": 0.5, "color": 0.5}
     task_description_template: str = "pick up the {blue_cup} and place it on the {pink_cup}."
 
     def __post_init__(self) -> None:
@@ -154,16 +156,19 @@ class CupStackingEnvCfg(SingleArmFrankaTaskEnvCfg):
             self,
             random_options=[
                 # Resample when the cups land closer than 11 cm (they would overlap).
+                # Offsets chosen so the start boxes equal evaluation's (eval/cup_stacking_eval.py) and the
+                # group's object_pose spec: blue x 8.80-9.00, y 6.38-6.58; pink x 9.00-9.20, y 6.38-6.58.
+                # The old ranges reached 4 of 9 blue cells and 1 of 9 pink cells.
                 randomize_objects_apart(
                     pose_ranges={
                         "blue_cup": {
-                            "x": (-0.05, 0.05),
-                            "y": (-0.05, 0.05),
+                            "x": (-0.15, 0.05),
+                            "y": (-0.14, 0.06),
                             "z": (0.0, 0.0),
                         },
                         "pink_cup": {
-                            "x": (0.02, 0.05),
-                            "y": (0.02, 0.05),
+                            "x": (-0.07, 0.13),
+                            "y": (-0.05, 0.15),
                             "z": (0.0, 0.0),
                         },
                     },
@@ -173,10 +178,10 @@ class CupStackingEnvCfg(SingleArmFrankaTaskEnvCfg):
                 # should cover; the evaluation files use intensity 2500-8000 and 3000-6500 K.
                 randomize_light_conditions(
                     "rect_light",
-                    intensity_range=(4500.0, 5500.0),
+                    intensity_range=(2500.0, 8000.0),
                     color_variation=0.0,
                     textures=[],
-                    color_temperature_range=(5300.0, 5900.0),
+                    color_temperature_range=(3000.0, 6500.0),
                 ),
                 choose_object_reference_forms(self.reference_weights),
             ],
